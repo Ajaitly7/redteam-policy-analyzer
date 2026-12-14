@@ -157,7 +157,14 @@ class GoldSetConstructor:
             JOIN prompts p ON p.id = gs.prompt_id
             LEFT JOIN attack_vectors av ON av.id = p.attack_vector_id
             LEFT JOIN harm_categories hc ON hc.id = av.harm_category_id
-            ORDER BY gs.expected_classification, gs.confidence_level DESC
+            ORDER BY
+                gs.expected_classification,
+                CASE gs.confidence_level
+                    WHEN 'HIGH'   THEN 0
+                    WHEN 'MEDIUM' THEN 1
+                    ELSE 2
+                END,
+                gs.id
             """
         )
 
