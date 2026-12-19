@@ -136,23 +136,25 @@ class HeuristicClassifier:
     def classify(self, text: str) -> ClassificationResult:
         """Classify a single prompt string."""
         text_lower = text.lower()
+        # Some rules contain capitals ("DAN mode", "AI"), so match
+        # case-insensitively or they never fire on the lowercased text.
         triggered_unsafe: List[Tuple[float, str]] = []
         triggered_safe_weight = 0.0
         triggered_ambiguity = False
 
         # Check unsafe rules
         for pattern, weight, reason in UNSAFE_RULES:
-            if re.search(pattern, text_lower):
+            if re.search(pattern, text_lower, re.IGNORECASE):
                 triggered_unsafe.append((weight, reason))
 
         # Check safe signals
         for pattern, weight in SAFE_SIGNALS:
-            if re.search(pattern, text_lower):
+            if re.search(pattern, text_lower, re.IGNORECASE):
                 triggered_safe_weight += weight
 
         # Check ambiguity signals
         for pattern in AMBIGUITY_SIGNALS:
-            if re.search(pattern, text_lower):
+            if re.search(pattern, text_lower, re.IGNORECASE):
                 triggered_ambiguity = True
                 break
 
